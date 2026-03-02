@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhantomLink - P2P Private Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white font-inter min-h-screen flex flex-col items-center justify-center p-4">
+    <div id="app" class="w-full max-w-4xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden transition-all duration-500 ease-in-out opacity-0 translate-y-4">
+        <!-- Header -->
+        <header class="p-6 border-b border-white/10 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">PhantomLink</h1>
+                    <p id="connection-status" class="text-xs text-gray-400">Disconnected</p>
+                </div>
+            </div>
+            <div id="peer-id-display" class="hidden text-xs bg-white/5 px-3 py-1.5 rounded-full border border-white/5 text-gray-400">
+                Connected to: <span id="peer-nickname" class="text-indigo-400 font-semibold">...</span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="h-[600px] flex flex-col relative">
+            
+            <!-- Setup Screen (Initial) -->
+            <div id="setup-screen" class="flex-1 flex flex-col items-center justify-center p-8 gap-8 animate-fade-in">
+                <div class="text-center max-w-md">
+                    <h2 class="text-3xl font-bold mb-4">Secure. Private. P2P.</h2>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        PhantomLink uses WebRTC for direct browser-to-browser communication. 
+                        No servers, no databases, no storage. Just you and your peer.
+                    </p>
+                    
+                    <!-- Nickname & Password Input -->
+                    <div class="mb-6 space-y-3">
+                        <input id="nickname-input" type="text" placeholder="Your Nickname" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all text-center" maxlength="15">
+                        <input id="password-input" type="password" placeholder="Room Password (Optional E2EE)" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all text-center">
+                        <div class="flex items-center gap-2 text-[10px] text-gray-500 justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                            Password adds an extra layer of AES-GCM encryption.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                    <button id="create-room-btn" class="group p-6 bg-indigo-600/10 hover:bg-indigo-600/20 border border-indigo-500/30 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+                        <div class="w-12 h-12 bg-indigo-600 rounded-lg mb-4 flex items-center justify-center mx-auto group-hover:shadow-lg group-hover:shadow-indigo-500/30 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                        <h3 class="font-bold mb-1">Create Room</h3>
+                        <p class="text-xs text-gray-400">Generate an offer and wait for a peer</p>
+                    </button>
+
+                    <button id="join-room-btn" class="group p-6 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+                        <div class="w-12 h-12 bg-white/10 rounded-lg mb-4 flex items-center justify-center mx-auto group-hover:bg-white/20 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                            </svg>
+                        </div>
+                        <h3 class="font-bold mb-1">Join Room</h3>
+                        <p class="text-xs text-gray-400">Paste an offer code to connect</p>
+                    </button>
+                </div>
+
+                <!-- Instructions -->
+                <div class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-[10px] text-gray-500 space-y-2">
+                    <p class="font-bold text-gray-400 uppercase tracking-wider">How it works:</p>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>One user clicks <span class="text-indigo-400">Create Room</span> and copies the generated code.</li>
+                        <li>The second user pastes that code into <span class="text-indigo-400">Join Room</span> and generates an answer.</li>
+                        <li>The first user pastes the answer back. Connection established!</li>
+                    </ol>
+                    <p class="mt-2">All data is encrypted end-to-end and never touches a server.</p>
+                </div>
+            </div>
+
+            <!-- Signaling Modal (Overlay) -->
+            <div id="signaling-modal" class="hidden absolute inset-0 bg-gray-950/90 backdrop-blur-md flex flex-col items-center justify-center p-8 z-50 animate-fade-in">
+                <div class="w-full max-w-md bg-white/5 border border-white/10 p-6 rounded-2xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="modal-title" class="text-xl font-bold">Signaling</h2>
+                        <button id="close-modal-btn" class="text-gray-500 hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="offer-view" class="hidden space-y-4">
+                        <p class="text-xs text-gray-400 mb-2">Send this code to your peer:</p>
+                        <div class="relative group">
+                            <textarea id="offer-code" readonly class="w-full h-32 bg-black/40 border border-white/10 rounded-lg p-3 text-[10px] font-mono text-indigo-300 resize-none focus:outline-none"></textarea>
+                            <div class="absolute top-2 right-2 flex gap-2">
+                                <button id="copy-invite-link-btn" class="bg-emerald-600 hover:bg-emerald-700 text-[10px] px-2 py-1 rounded transition-colors">Invite Link</button>
+                                <button id="copy-offer-btn" class="bg-indigo-600 hover:bg-indigo-700 text-[10px] px-2 py-1 rounded transition-colors">Copy Code</button>
+                            </div>
+                        </div>
+                        <div id="offer-qr" class="flex justify-center bg-white p-2 rounded-lg mx-auto w-32 h-32">
+                            <canvas id="offer-qr-canvas" class="w-full h-full"></canvas>
+                        </div>
+                        <div class="pt-4">
+                            <p class="text-xs text-gray-400 mb-2 font-bold">Waiting for Answer...</p>
+                            <textarea id="answer-input" placeholder="Paste peer's answer code here..." class="w-full h-24 bg-black/40 border border-white/10 rounded-lg p-3 text-[10px] font-mono text-white resize-none focus:ring-1 focus:ring-indigo-500 outline-none transition-all"></textarea>
+                            <button id="submit-answer-btn" class="w-full mt-3 bg-indigo-600 hover:bg-indigo-700 py-2 rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed">Submit Answer</button>
+                        </div>
+                    </div>
+
+                    <div id="join-view" class="hidden space-y-4">
+                        <p class="text-xs text-gray-400 mb-2">Paste the offer code from your peer:</p>
+                        <textarea id="join-offer-input" placeholder="Paste offer code here..." class="w-full h-32 bg-black/40 border border-white/10 rounded-lg p-3 text-[10px] font-mono text-white resize-none focus:ring-1 focus:ring-indigo-500 outline-none transition-all"></textarea>
+                        <button id="generate-answer-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 py-2 rounded-lg font-bold transition-all">Generate Answer</button>
+                        
+                        <div id="answer-ready-view" class="hidden space-y-4 mt-4 pt-4 border-t border-white/10">
+                            <p class="text-xs text-gray-400 mb-2">Send this answer back to your peer:</p>
+                            <div class="relative group">
+                                <textarea id="answer-code" readonly class="w-full h-32 bg-black/40 border border-white/10 rounded-lg p-3 text-[10px] font-mono text-emerald-300 resize-none focus:outline-none"></textarea>
+                                <button id="copy-answer-btn" class="absolute top-2 right-2 bg-emerald-600 hover:bg-emerald-700 text-xs px-2 py-1 rounded transition-colors">Copy</button>
+                            </div>
+                            <div id="answer-qr" class="flex justify-center bg-white p-2 rounded-lg mx-auto w-32 h-32">
+                                <canvas id="answer-qr-canvas" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Screen -->
+            <div id="chat-screen" class="hidden flex-1 flex flex-col h-full animate-fade-in">
+                <div id="messages-container" class="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+                    <!-- Messages will appear here -->
+                </div>
+                
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="px-6 py-2 text-xs text-gray-500 hidden italic">
+                    <span id="typing-name">Peer</span> is typing...
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-4 bg-white/5 border-t border-white/10 flex items-end gap-3">
+                    <div class="flex-1 relative">
+                        <textarea id="message-input" placeholder="Type a message..." class="w-full max-h-32 bg-black/20 border border-white/10 rounded-xl px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none transition-all" rows="1"></textarea>
+                        <label for="file-input" class="absolute right-3 bottom-3 cursor-pointer text-gray-500 hover:text-indigo-400 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
+                            <input type="file" id="file-input" class="hidden">
+                        </label>
+                    </div>
+                    <button id="send-btn" class="bg-indigo-600 hover:bg-indigo-700 p-3 rounded-xl transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:scale-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+        
+        <!-- Footer / Status Bar -->
+        <footer class="p-4 border-t border-white/10 bg-black/20 text-[10px] text-gray-500 flex justify-between items-center">
+            <div class="flex gap-4">
+                <span id="security-badge" class="flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-emerald-500" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M2.166 4.9L9.032 1.516a1 1 0 01.936 0L16.834 4.9A1 1 0 0117.5 5.81V10c0 4.316-2.527 8.082-6.134 9.83a1 1 0 01-.732 0C7.027 18.082 4.5 14.316 4.5 10V5.81a1 1 0 01.666-.91zM10 4a1 1 0 00-1 1v5a1 1 0 102 0V5a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    End-to-End Encrypted
+                </span>
+                <span class="flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.334-.398-1.817a1 1 0 00-1.487-.876 6.723 6.723 0 00-4.432 6.441c0 5.42 4.478 9.812 10 9.812 5.522 0 10-4.39 10-9.812 0-2.484-.916-4.755-2.42-6.491a1 1 0 00-1.447.115c-.322.387-.662.71-1.002.999-.343.293-.706.551-1.08.777-.741.447-1.553.801-2.384 1.063-.127.04-.253.081-.379.12-.403.123-.811.232-1.226.328a24.566 24.566 0 01.526-3.421c.205-.827.46-1.637.753-2.345.292-.706.61-1.316.92-1.782.311-.466.623-.787.894-1.011z" clip-rule="evenodd" />
+                    </svg>
+                    P2P Direct
+                </span>
+            </div>
+            <div>PhantomLink v1.0.0</div>
+        </footer>
+    </div>
+
+    <!-- Notification Sound -->
+    <audio id="notif-sound" src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3" preload="auto"></audio>
+
+    <script src="app.js" type="module"></script>
+</body>
+</html>

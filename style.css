@@ -1,0 +1,133 @@
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --indigo-primary: #4f46e5;
+}
+
+body {
+    background: radial-gradient(circle at top left, #1e1b4b, #0f172a, #020617);
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+#app {
+    animation: fadeInScale 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Glassmorphism utility */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+}
+
+/* Message styling - Manual Tailwind equivalents */
+.msg-mine {
+    background-color: rgba(79, 70, 229, 0.8);
+    color: white;
+    border-radius: 1rem;
+    border-top-right-radius: 0;
+    padding: 0.5rem 1rem;
+    max-width: 80%;
+    align-self: flex-end;
+    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.1);
+    word-break: break-word;
+}
+
+.msg-peer {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 1rem;
+    border-top-left-radius: 0;
+    padding: 0.5rem 1rem;
+    max-width: 80%;
+    align-self: flex-start;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    word-break: break-word;
+}
+
+.msg-system {
+    color: #6b7280;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: center;
+    margin: 1rem 0;
+    width: 100%;
+}
+
+/* Typing animation */
+.typing-dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 2px;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) { animation-delay: 0s; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+}
+
+/* File progress bar */
+.progress-bar {
+    @apply h-1 bg-indigo-500 rounded-full transition-all duration-200;
+}
+
+.file-preview {
+    @apply max-w-full rounded-lg mt-2 border border-white/10 shadow-lg;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    #main-content {
+        height: calc(100vh - 180px) !important;
+    }
+}
